@@ -22,11 +22,11 @@ Display version information for [pnpm workspace catalog](https://pnpm.io/catalog
 
 ```lua
 {
-    "andromediano/pnpm-catalog-info.nvim",
-    ft = { "yaml" },
-    config = function()
-        require("pnpm-catalog-info").setup()
-    end,
+  "andromediano/pnpm-catalog-info.nvim",
+  ft = { "yaml" },
+  config = function()
+    require("pnpm-catalog-info").setup()
+  end,
 }
 ```
 
@@ -34,10 +34,10 @@ Display version information for [pnpm workspace catalog](https://pnpm.io/catalog
 
 ```lua
 use {
-    "andromediano/pnpm-catalog-info.nvim",
-    config = function()
-        require("pnpm-catalog-info").setup()
-    end,
+  "andromediano/pnpm-catalog-info.nvim",
+  config = function()
+    require("pnpm-catalog-info").setup()
+  end,
 }
 ```
 
@@ -53,26 +53,26 @@ lua require("pnpm-catalog-info").setup()
 
 ```lua
 require("pnpm-catalog-info").setup({
-    -- Automatically show version info when opening pnpm-workspace.yaml
-    autostart = true,
+  -- Automatically show version info when opening pnpm-workspace.yaml
+  autostart = true,
 
-    -- Hide virtual text for up-to-date dependencies
-    hide_up_to_date = false,
+  -- Hide virtual text for up-to-date dependencies
+  hide_up_to_date = false,
 
-    -- Hide unstable versions (alpha, beta, rc, canary) from version select
-    hide_unstable_versions = false,
+  -- Hide unstable versions (alpha, beta, rc, canary) from version select
+  hide_unstable_versions = false,
 
-    -- Highlight colors
-    highlights = {
-        up_to_date = { fg = "#3C4048" },
-        outdated = { fg = "#d19a66" },
-    },
+  -- Highlight colors
+  highlights = {
+    up_to_date = { fg = "#3C4048" },
+    outdated = { fg = "#d19a66" },
+  },
 
-    -- Icons displayed before version text
-    icons = {
-        up_to_date = "|  ",
-        outdated = "|  ",
-    },
+  -- Icons displayed before version text
+  icons = {
+    up_to_date = "|  ",
+    outdated = "|  ",
+  },
 })
 ```
 

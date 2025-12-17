@@ -14,9 +14,9 @@ M.PATTERNS = {
   catalog_section = "^catalog:%s*$",
   catalogs_section = "^catalogs:%s*$",
   named_catalog = "^  ([%w%-_]+):%s*$",
-  -- Support: package, @scope/package, @org/pkg-name, pkg.js.org
-  dependency_default = "^  (@?[%w%-_%.]+/?[%w%-_%.]*):[ \t]*[\"']?([^\"'%s#]+)[\"']?",
-  dependency_named = "^    (@?[%w%-_%.]+/?[%w%-_%.]*):[ \t]*[\"']?([^\"'%s#]+)[\"']?",
+  -- Support: package, @scope/package, "@types/node", '@org/pkg-name'
+  dependency_default = "^  [\"']?(@?[%w%-_%.]+/?[%w%-_%.]*)[\"']?:[ \t]*[\"']?([^\"'%s#]+)[\"']?",
+  dependency_named = "^    [\"']?(@?[%w%-_%.]+/?[%w%-_%.]*)[\"']?:[ \t]*[\"']?([^\"'%s#]+)[\"']?",
   comment = "^%s*#",
   top_level = "^([%w%-_]+):",
 }
