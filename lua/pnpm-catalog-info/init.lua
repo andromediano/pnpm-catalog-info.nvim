@@ -117,9 +117,14 @@ M.show = function(options)
   if not config.is_pnpm_workspace() then return end
 
   if not options.force and state.last_run.should_skip() and state.is_loaded then
-    virtual_text.clear()
     virtual_text.display()
     return
+  end
+
+  -- Cancel any pending debounce timer to prevent double display
+  if config.debounce_timer then
+    vim.fn.timer_stop(config.debounce_timer)
+    config.debounce_timer = nil
   end
 
   state.reset()

@@ -3,7 +3,7 @@ local state = require("pnpm-catalog-info.state")
 local M = {}
 
 -- Debounce timer for TextChanged
-local debounce_timer = nil
+M.debounce_timer = nil
 
 M.HIGHLIGHT_GROUPS = {
   up_to_date = "PnpmCatalogUpToDate",
@@ -27,7 +27,8 @@ M.__DEFAULT_OPTIONS = {
   hide_unstable_versions = false,
   highlights = {
     up_to_date = { fg = "#808080" },
-    outdated = { fg = "#C47BE4" },
+    -- outdated = { fg = "#C47BE4" },
+    outdated = { fg = "#00ffff" },
   },
   icons = {
     up_to_date = "| ✓ ",
@@ -91,11 +92,11 @@ M.__register_autocmds = function()
     callback = function()
       if state.is_virtual_text_displayed then
         -- Cancel previous timer if exists (debounce)
-        if debounce_timer then
-          vim.fn.timer_stop(debounce_timer)
+        if M.debounce_timer then
+          vim.fn.timer_stop(M.debounce_timer)
         end
-        debounce_timer = vim.fn.timer_start(300, function()
-          debounce_timer = nil
+        M.debounce_timer = vim.fn.timer_start(300, function()
+          M.debounce_timer = nil
           vim.schedule(function()
             if not state.buffer.id or not vim.api.nvim_buf_is_valid(state.buffer.id) then
               return
@@ -104,7 +105,6 @@ M.__register_autocmds = function()
             local virtual_text = require("pnpm-catalog-info.virtual_text")
             state.buffer.lines = vim.api.nvim_buf_get_lines(state.buffer.id, 0, -1, false)
             parser.parse_buffer()
-            virtual_text.clear()
             virtual_text.display()
           end)
         end)

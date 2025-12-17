@@ -70,6 +70,9 @@ M.display = function()
   if not state.is_loaded or not state.buffer.id then return end
   if not vim.api.nvim_buf_is_valid(state.buffer.id) then return end
 
+  -- Always clear before display to prevent duplicates
+  M.clear()
+
   for line_number, line_content in ipairs(state.buffer.lines) do
     local dependency_name = get_dependency_from_line(line_content)
     if dependency_name then
