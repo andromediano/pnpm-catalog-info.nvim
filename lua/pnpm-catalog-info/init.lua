@@ -101,7 +101,12 @@ local function update_version_in_buffer(pkg_name, new_version)
 
   local prefix = dep_info.version:match("^([%^~>=<]+)") or "^"
   local indent = line:match("^(%s*)")
-  local new_line = indent .. pkg_name .. ": " .. prefix .. new_version
+
+  -- Extract quote style for package name and version from original line
+  local pkg_quote = line:match("^%s*([\"'])") or ""
+  local ver_quote = line:match(":%s*([\"'])") or ""
+
+  local new_line = indent .. pkg_quote .. pkg_name .. pkg_quote .. ": " .. ver_quote .. prefix .. new_version .. ver_quote
 
   vim.api.nvim_buf_set_lines(state.buffer.id, dep_info.line - 1, dep_info.line, false, { new_line })
   return true
