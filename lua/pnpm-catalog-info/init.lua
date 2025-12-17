@@ -29,20 +29,38 @@ end
 local function fetch_all_versions(packages, on_complete)
   local total = #packages
   local completed = 0
+  local is_done = false
+  local global_timeout_timer = nil
+
+  local function finish()
+    if is_done then return end
+    is_done = true
+    if global_timeout_timer then
+      vim.fn.timer_stop(global_timeout_timer)
+      global_timeout_timer = nil
+    end
+    on_complete()
+  end
 
   if total == 0 then
-    on_complete()
+    finish()
     return
   end
 
+  -- Global timeout: 30 seconds for all packages
+  global_timeout_timer = vim.fn.timer_start(30000, function()
+    vim.schedule(finish)
+  end)
+
   for _, pkg_name in ipairs(packages) do
     fetch_latest_version(pkg_name, function(latest)
+      if is_done then return end
       if latest then
         state.dependencies.outdated[pkg_name] = { latest = latest }
       end
       completed = completed + 1
       if completed == total then
-        on_complete()
+        finish()
       end
     end)
   end
@@ -120,8 +138,10 @@ M.show = function(options)
 
   fetch_all_versions(packages, function()
     state.is_loading = false
+    state.is_loaded = true
     state.last_run.update()
     virtual_text.display()
+    vim.notify("Version check complete", vim.log.levels.INFO)
   end)
 end
 

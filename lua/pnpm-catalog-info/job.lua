@@ -12,8 +12,33 @@ end
 
 return function(props)
   local value = ""
+  local job_id = nil
+  local timeout_timer = nil
+  local completed = false
+
+  local function cleanup()
+    if timeout_timer then
+      vim.fn.timer_stop(timeout_timer)
+      timeout_timer = nil
+    end
+  end
 
   local function on_error()
+    if completed then return end
+    completed = true
+    cleanup()
+    if props.on_error then
+      props.on_error()
+    end
+  end
+
+  local function on_timeout()
+    if completed then return end
+    completed = true
+    cleanup()
+    if job_id then
+      vim.fn.jobstop(job_id)
+    end
     if props.on_error then
       props.on_error()
     end
@@ -34,16 +59,23 @@ return function(props)
     cwd = vim.fn.fnamemodify(file_path, ":h")
   end
 
-  vim.fn.jobstart(props.command, {
+  -- Set timeout (default 10 seconds)
+  local timeout_ms = props.timeout or 10000
+  timeout_timer = vim.fn.timer_start(timeout_ms, function()
+    vim.schedule(on_timeout)
+  end)
+
+  job_id = vim.fn.jobstart(props.command, {
     cwd = cwd,
     on_exit = function(_, exit_code)
+      if completed then return end
+      completed = true
+      cleanup()
+
       vim.schedule(function()
         if exit_code ~= 0 then
-          if props.ignore_error then
-            -- Even with ignore_error, call on_error to handle callback
-            on_error()
-          else
-            on_error()
+          if props.on_error then
+            props.on_error()
           end
           return
         end
@@ -54,7 +86,9 @@ return function(props)
             props.on_success(json_value)
             return
           end
-          on_error()
+          if props.on_error then
+            props.on_error()
+          end
         else
           props.on_success(value)
         end
